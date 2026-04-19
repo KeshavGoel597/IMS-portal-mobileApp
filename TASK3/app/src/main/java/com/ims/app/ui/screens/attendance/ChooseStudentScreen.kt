@@ -27,9 +27,17 @@ fun ChooseStudentScreen(
     var filterExpanded by remember { mutableStateOf(false) }
     var dateFrom by remember { mutableStateOf("") }
     var dateTo by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
 
-    // Get unique students
-    val students = records.map { Triple(it.studentName, "S", it.studentId) }.distinct()
+    // Apply date and name filtering
+    val filteredRecords = records.filter { rec ->
+        val matchDate = (dateFrom.isBlank() || rec.date >= dateFrom) && (dateTo.isBlank() || rec.date <= dateTo)
+        val matchSearch = searchQuery.isBlank() || rec.studentName.contains(searchQuery, ignoreCase = true) || rec.studentId.contains(searchQuery, ignoreCase = true)
+        matchDate && matchSearch
+    }
+
+    // Get unique students from filtered records
+    val students = filteredRecords.map { Triple(it.studentName, "S", it.studentId) }.distinct()
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -43,15 +51,22 @@ fun ChooseStudentScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                OutlinedButton(onClick = { filterExpanded = !filterExpanded }) { Text("Filter▼") }
+                Box {
+                    OutlinedButton(onClick = { filterExpanded = !filterExpanded }) { Text("Filter▼") }
+                    DropdownMenu(expanded = filterExpanded, onDismissRequest = { filterExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Clear filters") }, onClick = { dateFrom = ""; dateTo = ""; searchQuery = ""; filterExpanded = false })
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Date : ", fontSize = 13.sp)
-                    OutlinedTextField(value = dateFrom, onValueChange = { dateFrom = it }, modifier = Modifier.width(60.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall)
+                    OutlinedTextField(value = dateFrom, onValueChange = { dateFrom = it }, modifier = Modifier.width(70.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("from", fontSize = 10.sp) })
                     Text(" - ")
-                    OutlinedTextField(value = dateTo, onValueChange = { dateTo = it }, modifier = Modifier.width(60.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall)
+                    OutlinedTextField(value = dateTo, onValueChange = { dateTo = it }, modifier = Modifier.width(70.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("to", fontSize = 10.sp) })
                 }
             }
 
+            Spacer(modifier = Modifier.height(8.dp))
+            IMSSearchBar(query = searchQuery, onQueryChange = { searchQuery = it }, placeholder = "Search student name or ID...")
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(modifier = Modifier.fillMaxWidth().background(Color(0xFFE0E0E0)).padding(8.dp)) {
@@ -71,7 +86,7 @@ fun ChooseStudentScreen(
             }
 
             if (students.isEmpty()) {
-                Text("No students found", color = TextSecondary, modifier = Modifier.padding(16.dp))
+                Text("No students found for the selected filters", color = TextSecondary, modifier = Modifier.padding(16.dp))
             }
         }
     }

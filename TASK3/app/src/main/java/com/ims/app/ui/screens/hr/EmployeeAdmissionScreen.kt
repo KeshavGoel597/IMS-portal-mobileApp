@@ -17,7 +17,8 @@ import com.ims.app.ui.theme.*
 import com.ims.app.viewmodel.HRViewModel
 
 /**
- * Employee Admission screen with form (Name, Role, Submit) and custom form builder link.
+ * Employee Admission screen.
+ * Renders dynamic custom form fields from the database alongside default fields.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,11 +28,17 @@ fun EmployeeAdmissionScreen(
     onBack: () -> Unit,
     onCustomForm: () -> Unit
 ) {
+    val customFields by hrViewModel.getCustomFormFields("employee_admission").collectAsState(initial = emptyList())
+    val status by hrViewModel.operationStatus.collectAsState()
+
+    // Dynamic field values: map of fieldName -> value
+    val fieldValues = remember { mutableStateMapOf<String, String>() }
+
+    // Default fields
     var name by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf("") }
     var roleExpanded by remember { mutableStateOf(false) }
     val roles = listOf("Faculty", "HOD", "Staff", "Admin")
-    val status by hrViewModel.operationStatus.collectAsState()
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -51,6 +58,7 @@ fun EmployeeAdmissionScreen(
             SubSectionHeader(title = "Employee Admission")
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Default Name field
             Text("Name:", fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.height(4.dp))
             OutlinedTextField(
@@ -58,9 +66,9 @@ fun EmployeeAdmissionScreen(
                 placeholder = { Text("E.g. - John Doe") },
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), singleLine = true
             )
-
             Spacer(modifier = Modifier.height(16.dp))
 
+            // Default Role field
             Text("Role:", fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.height(4.dp))
             ExposedDropdownMenuBox(expanded = roleExpanded, onExpandedChange = { roleExpanded = it }) {
@@ -77,13 +85,51 @@ fun EmployeeAdmissionScreen(
                 }
             }
 
+            // Dynamic custom form fields rendered from DB
+            customFields.filter { it.fieldName != "Name" && it.fieldName != "Role" }.forEach { field ->
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "${field.fieldName}:${if (field.isCompulsory) " *" else ""}",
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+
+                when (field.fieldType) {
+                    "Dropdown" -> {
+                        var expanded by remember { mutableStateOf(false) }
+                        val value = fieldValues[field.fieldName] ?: ""
+                        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+                            OutlinedTextField(
+                                value = value, onValueChange = {}, readOnly = true,
+                                placeholder = { Text("Select ${field.fieldName}") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                modifier = Modifier.fillMaxWidth().menuAnchor(), shape = RoundedCornerShape(8.dp)
+                            )
+                            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                listOf("Option 1", "Option 2", "Option 3").forEach { opt ->
+                                    DropdownMenuItem(text = { Text(opt) }, onClick = { fieldValues[field.fieldName] = opt; expanded = false })
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        OutlinedTextField(
+                            value = fieldValues[field.fieldName] ?: "",
+                            onValueChange = { fieldValues[field.fieldName] = it },
+                            placeholder = { Text("Enter ${field.fieldName}") },
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), singleLine = true
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
                 onClick = {
                     val empId = "EMP${(100..999).random()}"
                     hrViewModel.addEmployee(name, selectedRole, empId)
-                    name = ""; selectedRole = ""
+                    name = ""; selectedRole = ""; fieldValues.clear()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = IMSOrange),
                 shape = RoundedCornerShape(8.dp),
@@ -94,24 +140,14 @@ fun EmployeeAdmissionScreen(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-
-            // Build custom form button
-            OutlinedButton(
-                onClick = onCustomForm,
-                modifier = Modifier.align(Alignment.Start),
-                shape = RoundedCornerShape(8.dp)
-            ) {
+            OutlinedButton(onClick = onCustomForm, modifier = Modifier.align(Alignment.Start), shape = RoundedCornerShape(8.dp)) {
                 Text("Build custom form", fontSize = 12.sp)
             }
 
-            // Success message
             if (status != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(status!!, color = IMSGreen, fontSize = 14.sp)
-                LaunchedEffect(status) {
-                    kotlinx.coroutines.delay(2000)
-                    hrViewModel.clearStatus()
-                }
+                LaunchedEffect(status) { kotlinx.coroutines.delay(2000); hrViewModel.clearStatus() }
             }
         }
     }

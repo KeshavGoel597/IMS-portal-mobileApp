@@ -73,7 +73,8 @@ fun IMSNavGraph(
             DashboardScreen(
                 userName = userName, userRole = userRole, newsItems = newsItems,
                 onNavigateToAcademics = { navController.navigate(Routes.ACADEMICS) },
-                onNavigateToMiscellaneous = { navController.navigate(Routes.MISCELLANEOUS) }
+                onNavigateToMiscellaneous = { navController.navigate(Routes.MISCELLANEOUS) },
+                onNavigateByRoute = { route -> navController.navigate(route) }
             )
         }
 

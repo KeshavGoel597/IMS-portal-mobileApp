@@ -1,17 +1,56 @@
 package com.ims.app.ui.screens.dashboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ims.app.data.model.NewsItem
 import com.ims.app.ui.components.*
+import com.ims.app.ui.theme.*
+
+/**
+ * Searchable navigation items — maps keywords to route identifiers
+ * so the search bar provides instant navigation across the entire system.
+ */
+data class SearchableItem(val label: String, val route: String)
+
+val SEARCHABLE_ITEMS = listOf(
+    SearchableItem("Academics", "academics"),
+    SearchableItem("Miscellaneous", "miscellaneous"),
+    SearchableItem("Attendance", "attendance_home"),
+    SearchableItem("Human Resources", "hr_home"),
+    SearchableItem("Employee Admission", "employee_admission"),
+    SearchableItem("Payroll Management", "payroll_home"),
+    SearchableItem("Payroll List", "payroll_list"),
+    SearchableItem("Payroll Form", "payroll_form"),
+    SearchableItem("Payroll Approval", "payroll_approval"),
+    SearchableItem("Leave Management", "leave_management"),
+    SearchableItem("Leave Form", "leave_form"),
+    SearchableItem("Advanced Employee Search", "advanced_search"),
+    SearchableItem("Time Table", "stub"),
+    SearchableItem("Subjects", "stub"),
+    SearchableItem("Batches", "stub"),
+    SearchableItem("Batch Transfer", "stub"),
+    SearchableItem("Student Categories", "stub"),
+    SearchableItem("Graduation Facilities", "stub"),
+    SearchableItem("Admission Form", "stub"),
+    SearchableItem("Grading System", "stub"),
+    SearchableItem("Student ID Card", "stub"),
+    SearchableItem("Alert", "stub")
+)
 
 /**
  * Main dashboard screen matching the wireframe home page.
- * Shows top bar, search, quick actions, Academics/Miscellaneous cards, and latest news.
+ * Shows top bar, search with instant navigation, quick actions,
+ * Academics/Miscellaneous cards, and latest news.
  */
 @Composable
 fun DashboardScreen(
@@ -20,9 +59,12 @@ fun DashboardScreen(
     newsItems: List<NewsItem>,
     onNavigateToAcademics: () -> Unit,
     onNavigateToMiscellaneous: () -> Unit,
+    onNavigateByRoute: (String) -> Unit = {},
     onSearch: (String) -> Unit = {}
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    val filteredSearchItems = if (searchQuery.isBlank()) emptyList()
+    else SEARCHABLE_ITEMS.filter { it.label.contains(searchQuery, ignoreCase = true) }
 
     Column(
         modifier = Modifier
@@ -35,6 +77,34 @@ fun DashboardScreen(
         Column(modifier = Modifier.padding(16.dp)) {
             // Search bar
             IMSSearchBar(query = searchQuery, onQueryChange = { searchQuery = it; onSearch(it) })
+
+            // Search results overlay
+            if (filteredSearchItems.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    shadowElevation = 4.dp,
+                    color = Color.White
+                ) {
+                    Column {
+                        filteredSearchItems.forEach { item ->
+                            Text(
+                                text = item.label,
+                                fontSize = 14.sp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        searchQuery = ""
+                                        if (item.route != "stub") onNavigateByRoute(item.route)
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                color = if (item.route == "stub") TextSecondary else TextPrimary
+                            )
+                            HorizontalDivider()
+                        }
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 

@@ -30,14 +30,18 @@ fun IMSTopBar(
 ) {
     var languageExpanded by remember { mutableStateOf(false) }
     var currencyExpanded by remember { mutableStateOf(false) }
+    var timezoneExpanded by remember { mutableStateOf(false) }
+    var countryExpanded by remember { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf("EN") }
-    var selectedCurrency by remember { mutableStateOf("₹") }
+    var selectedCurrency by remember { mutableStateOf("₹ INR") }
+    var selectedTimezone by remember { mutableStateOf("IST") }
+    var selectedCountry by remember { mutableStateOf("India") }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color(0xFF2C2C2C))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -52,84 +56,81 @@ fun IMSTopBar(
                 Text(
                     text = "HI, ${userRole.uppercase()}!",
                     color = Color.White,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 // Language dropdown
-                Box {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF444444),
-                        modifier = Modifier.clickable { languageExpanded = true }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Language", color = Color.White, fontSize = 10.sp)
-                            Text("▾", color = Color.White, fontSize = 10.sp)
-                        }
-                    }
-                    DropdownMenu(expanded = languageExpanded, onDismissRequest = { languageExpanded = false }) {
-                        listOf("EN", "HI", "FR").forEach { lang ->
-                            DropdownMenuItem(
-                                text = { Text(lang) },
-                                onClick = {
-                                    selectedLanguage = lang
-                                    languageExpanded = false
-                                    onLanguageChange(lang)
-                                }
-                            )
-                        }
-                    }
-                }
+                TopBarDropdown(
+                    label = "Language▾",
+                    expanded = languageExpanded,
+                    onToggle = { languageExpanded = it },
+                    items = listOf("EN", "HI", "FR", "ES"),
+                    onSelect = { selectedLanguage = it; onLanguageChange(it) }
+                )
 
-                // Time and date chip
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF444444)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Time and date", color = Color.White, fontSize = 10.sp)
-                        Text(" ▾", color = Color.White, fontSize = 10.sp)
-                    }
-                }
+                // Country dropdown
+                TopBarDropdown(
+                    label = "$selectedCountry▾",
+                    expanded = countryExpanded,
+                    onToggle = { countryExpanded = it },
+                    items = listOf("India", "USA", "UK", "Germany", "Japan"),
+                    onSelect = { selectedCountry = it }
+                )
+
+                // Time zone dropdown
+                TopBarDropdown(
+                    label = "Time zone▾",
+                    expanded = timezoneExpanded,
+                    onToggle = { timezoneExpanded = it },
+                    items = listOf("IST (UTC+5:30)", "EST (UTC-5)", "PST (UTC-8)", "GMT (UTC+0)", "JST (UTC+9)"),
+                    onSelect = { selectedTimezone = it }
+                )
 
                 // Currency dropdown
-                Box {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF444444),
-                        modifier = Modifier.clickable { currencyExpanded = true }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Currency", color = Color.White, fontSize = 10.sp)
-                            Text("▾", color = Color.White, fontSize = 10.sp)
-                        }
-                    }
-                    DropdownMenu(expanded = currencyExpanded, onDismissRequest = { currencyExpanded = false }) {
-                        listOf("₹ INR", "$ USD", "€ EUR", "¥ JPY").forEach { cur ->
-                            DropdownMenuItem(
-                                text = { Text(cur) },
-                                onClick = {
-                                    selectedCurrency = cur.take(1)
-                                    currencyExpanded = false
-                                    onCurrencyChange(cur)
-                                }
-                            )
-                        }
-                    }
-                }
+                TopBarDropdown(
+                    label = "Currency▾",
+                    expanded = currencyExpanded,
+                    onToggle = { currencyExpanded = it },
+                    items = listOf("₹ INR", "$ USD", "€ EUR", "¥ JPY"),
+                    onSelect = { selectedCurrency = it; onCurrencyChange(it) }
+                )
+            }
+        }
+    }
+}
+
+/** Reusable dark dropdown chip for the top bar. */
+@Composable
+private fun TopBarDropdown(
+    label: String,
+    expanded: Boolean,
+    onToggle: (Boolean) -> Unit,
+    items: List<String>,
+    onSelect: (String) -> Unit
+) {
+    Box {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = Color(0xFF444444),
+            modifier = Modifier.clickable { onToggle(true) }
+        ) {
+            Text(
+                text = label,
+                color = Color.White,
+                fontSize = 9.sp,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { onToggle(false) }) {
+            items.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(item, fontSize = 13.sp) },
+                    onClick = { onSelect(item); onToggle(false) }
+                )
             }
         }
     }
