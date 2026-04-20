@@ -33,6 +33,11 @@ fun PayrollApprovalScreen(
     val status by hrViewModel.operationStatus.collectAsState()
     var filterExpanded by remember { mutableStateOf(false) }
 
+    // Clear any stale status when entering the screen
+    LaunchedEffect(Unit) {
+        hrViewModel.clearStatus()
+    }
+
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -125,12 +130,6 @@ fun PayrollApprovalScreen(
                     kotlinx.coroutines.delay(2000)
                     hrViewModel.clearStatus()
                 }
-            }
-
-            // Success message matching wireframe
-            if (payrollEntries.any { it.status == "Approved" }) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Payroll Submitted successfully !!", color = IMSGreen, fontSize = 14.sp)
             }
         }
     }

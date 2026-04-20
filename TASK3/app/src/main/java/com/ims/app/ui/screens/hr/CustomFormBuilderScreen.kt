@@ -94,7 +94,7 @@ fun CustomFormBuilderScreen(
                         onValueChange = { newName ->
                             hrViewModel.updateCustomFormField(field.copy(fieldName = newName))
                         },
-                        modifier = Modifier.weight(1.5f).height(40.dp),
+                        modifier = Modifier.weight(1.5f).height(48.dp),
                         singleLine = true,
                         textStyle = MaterialTheme.typography.labelSmall
                     )

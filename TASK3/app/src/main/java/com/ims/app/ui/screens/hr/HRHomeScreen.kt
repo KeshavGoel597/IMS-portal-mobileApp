@@ -16,11 +16,13 @@ import com.ims.app.ui.theme.*
 
 /**
  * HR Home screen matching wireframe: Employee Admission, Payroll Management,
- * Batches, Batch Transfer, Leave Management, Advanced Employee Search, General Remarks.
+ * Leave Management, Advanced Employee Search, General Remarks.
+ * Students only see Leave Management.
  */
 @Composable
 fun HRHomeScreen(
     userName: String,
+    userRole: String = "Admin",
     onBack: () -> Unit,
     onEmployeeAdmission: () -> Unit,
     onPayroll: () -> Unit,
@@ -48,24 +50,22 @@ fun HRHomeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Module cards in grid
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Employee\nAdmission", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onEmployeeAdmission)
-                ModuleCard(title = "Payroll\nManagement", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onPayroll)
-            }
+            if (userRole == "Student") {
+                // Students only see Leave Management
+                ModuleCard(title = "Leave\nmanagement", modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp), onClick = onLeaveManagement)
+            } else {
+                // Admin/Faculty see all modules
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ModuleCard(title = "Employee\nAdmission", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onEmployeeAdmission)
+                    ModuleCard(title = "Payroll\nManagement", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onPayroll)
+                }
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Batches", modifier = Modifier.weight(1f).heightIn(min = 70.dp))
-                ModuleCard(title = "Batch Transfer", modifier = Modifier.weight(1f).heightIn(min = 70.dp))
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Leave\nmanagement", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onLeaveManagement)
-                ModuleCard(title = "Advanced\nEmployee", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onAdvancedSearch)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ModuleCard(title = "Leave\nmanagement", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onLeaveManagement)
+                    ModuleCard(title = "Advanced\nEmployee", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onAdvancedSearch)
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))

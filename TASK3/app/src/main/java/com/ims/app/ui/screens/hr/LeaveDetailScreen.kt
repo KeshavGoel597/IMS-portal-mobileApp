@@ -19,13 +19,15 @@ import com.ims.app.viewmodel.HRViewModel
 
 /**
  * Leave detail screen showing remark by applier and TWO-LEVEL approval.
- * Level 1 authority adds their remark and approves.
- * Level 2 authority adds their remark and finalizes approval.
- * This matches doubts.md: "needs to get approved by 2 different authorities with remarks."
+ * Level 1: Faculty approves first with remark.
+ * Level 2: Admin approves after L1 is done, with remark.
+ * Both levels needed for full approval.
+ * Faculty can only do L1. Admin can only do L2 (after L1 is approved).
  */
 @Composable
 fun LeaveDetailScreen(
     userName: String,
+    userRole: String = "Admin",
     leaveId: Long,
     hrViewModel: HRViewModel,
     onBack: () -> Unit
@@ -40,6 +42,15 @@ fun LeaveDetailScreen(
         val db = com.ims.app.data.db.AppDatabase.getDatabase(app)
         leaveRequest = db.leaveDao().getById(leaveId)
         replyRemarkL1 = leaveRequest?.replyRemarkByAdmin ?: ""
+    }
+
+    // Re-fetch when status changes (after approve/reject)
+    LaunchedEffect(status) {
+        if (status != null) {
+            val app = (hrViewModel as androidx.lifecycle.AndroidViewModel).getApplication<android.app.Application>()
+            val db = com.ims.app.data.db.AppDatabase.getDatabase(app)
+            leaveRequest = db.leaveDao().getById(leaveId)
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -65,38 +76,49 @@ fun LeaveDetailScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Remark by applier (read-only)
-                OutlinedTextField(value = req.remarkByApplier, onValueChange = {}, readOnly = true, label = { Text("REMARK BY APPLIER") }, modifier = Modifier.fillMaxWidth().height(100.dp), shape = RoundedCornerShape(8.dp))
+                OutlinedTextField(value = req.remarkByApplier, onValueChange = {}, readOnly = true, label = { Text("REMARK BY APPLIER") }, modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp), shape = RoundedCornerShape(8.dp))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // === LEVEL 1 APPROVAL ===
+                // === LEVEL 1 APPROVAL (Faculty) ===
                 Text("LEVEL 1 APPROVAL", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (req.solvedLevel1) IMSGreen else IMSOrange)
                 Spacer(modifier = Modifier.height(4.dp))
                 if (req.solvedLevel1) {
                     Text("✅ Approved by Authority Level 1", color = IMSGreen, fontSize = 13.sp)
-                    OutlinedTextField(value = req.replyRemarkByAdmin, onValueChange = {}, readOnly = true, label = { Text("REMARK BY AUTHORITY L1") }, modifier = Modifier.fillMaxWidth().height(80.dp), shape = RoundedCornerShape(8.dp))
-                } else {
-                    OutlinedTextField(value = replyRemarkL1, onValueChange = { replyRemarkL1 = it }, label = { Text("REPLY REMARK BY AUTHORITY L1") }, modifier = Modifier.fillMaxWidth().height(100.dp), shape = RoundedCornerShape(8.dp))
+                    OutlinedTextField(value = req.replyRemarkByAdmin, onValueChange = {}, readOnly = true, label = { Text("REMARK BY AUTHORITY L1") }, modifier = Modifier.fillMaxWidth().heightIn(min = 70.dp), shape = RoundedCornerShape(8.dp))
+                } else if (userRole == "Faculty") {
+                    // Only Faculty can approve L1
+                    OutlinedTextField(value = replyRemarkL1, onValueChange = { replyRemarkL1 = it }, label = { Text("REPLY REMARK BY AUTHORITY L1") }, modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp), shape = RoundedCornerShape(8.dp))
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         Button(onClick = { hrViewModel.approveLeaveLevel1(req, replyRemarkL1) }, colors = ButtonDefaults.buttonColors(containerColor = IMSGreen), shape = RoundedCornerShape(8.dp)) { Text("Approve L1", color = Color.White) }
                         Button(onClick = { hrViewModel.rejectLeave(req, replyRemarkL1) }, colors = ButtonDefaults.buttonColors(containerColor = IMSRed), shape = RoundedCornerShape(8.dp)) { Text("Reject", color = Color.White) }
                     }
+                } else {
+                    // Admin or Student viewing - L1 not yet approved
+                    Text("⏳ Awaiting Faculty (Level 1) approval", color = TextSecondary, fontSize = 13.sp)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // === LEVEL 2 APPROVAL ===
+                // === LEVEL 2 APPROVAL (Admin) ===
                 Text("LEVEL 2 APPROVAL", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (req.solvedLevel2) IMSGreen else if (req.solvedLevel1) IMSOrange else TextSecondary)
                 Spacer(modifier = Modifier.height(4.dp))
                 if (!req.solvedLevel1) {
                     Text("⏳ Awaiting Level 1 approval first", color = TextSecondary, fontSize = 13.sp)
                 } else if (req.solvedLevel2) {
                     Text("✅ Approved by Authority Level 2", color = IMSGreen, fontSize = 13.sp)
-                } else {
-                    OutlinedTextField(value = replyRemarkL2, onValueChange = { replyRemarkL2 = it }, label = { Text("REPLY REMARK BY AUTHORITY L2") }, modifier = Modifier.fillMaxWidth().height(100.dp), shape = RoundedCornerShape(8.dp))
+                } else if (userRole == "Admin") {
+                    // Only Admin can approve L2, and only after L1 is approved
+                    OutlinedTextField(value = replyRemarkL2, onValueChange = { replyRemarkL2 = it }, label = { Text("REPLY REMARK BY AUTHORITY L2") }, modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp), shape = RoundedCornerShape(8.dp))
                     Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = { hrViewModel.approveLeaveLevel2(req) }, colors = ButtonDefaults.buttonColors(containerColor = IMSGreen), shape = RoundedCornerShape(8.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Approve L2", color = Color.White) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        Button(onClick = { hrViewModel.approveLeaveLevel2(req) }, colors = ButtonDefaults.buttonColors(containerColor = IMSGreen), shape = RoundedCornerShape(8.dp)) { Text("Approve L2", color = Color.White) }
+                        Button(onClick = { hrViewModel.rejectLeave(req, replyRemarkL2) }, colors = ButtonDefaults.buttonColors(containerColor = IMSRed), shape = RoundedCornerShape(8.dp)) { Text("Reject", color = Color.White) }
+                    }
+                } else {
+                    // Faculty or Student viewing - L2 awaiting admin
+                    Text("⏳ Awaiting Admin (Level 2) approval", color = TextSecondary, fontSize = 13.sp)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -109,6 +131,10 @@ fun LeaveDetailScreen(
                 if (status != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(status!!, color = IMSGreen, fontSize = 14.sp)
+                    LaunchedEffect(status) {
+                        kotlinx.coroutines.delay(2000)
+                        hrViewModel.clearStatus()
+                    }
                 }
             } else {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).padding(32.dp))

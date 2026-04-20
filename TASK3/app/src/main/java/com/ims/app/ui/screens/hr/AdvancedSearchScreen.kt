@@ -56,9 +56,27 @@ fun AdvancedSearchScreen(
 
             employees.forEach { emp ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(emp.name, fontSize = 12.sp, modifier = Modifier.weight(1.2f))
-                    Text(emp.role, fontSize = 12.sp, modifier = Modifier.weight(0.8f))
-                    Text(emp.employeeId, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    // Editable name field
+                    OutlinedTextField(
+                        value = emp.name,
+                        onValueChange = { newName ->
+                            hrViewModel.updateEmployee(emp.copy(name = newName))
+                        },
+                        modifier = Modifier.weight(1.2f).height(48.dp),
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.labelSmall
+                    )
+                    // Editable role field
+                    OutlinedTextField(
+                        value = emp.role,
+                        onValueChange = { newRole ->
+                            hrViewModel.updateEmployee(emp.copy(role = newRole))
+                        },
+                        modifier = Modifier.weight(0.8f).height(48.dp),
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.labelSmall
+                    )
+                    Text(emp.employeeId, fontSize = 12.sp, modifier = Modifier.weight(1f).padding(start = 4.dp))
                     IconButton(onClick = { hrViewModel.deleteEmployee(emp.id) }, modifier = Modifier.weight(0.6f).size(24.dp)) {
                         Icon(Icons.Default.Close, "Remove", tint = IMSRed, modifier = Modifier.size(16.dp))
                     }

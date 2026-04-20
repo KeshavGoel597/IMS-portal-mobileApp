@@ -88,7 +88,9 @@ fun IMSNavGraph(
             AcademicsScreen(
                 userName = userName, userRole = userRole, newsItems = newsItems,
                 onBack = { navController.popBackStack() },
-                onNavigateToAttendance = { navController.navigate(Routes.ATTENDANCE_HOME) }
+                onNavigateToAttendance = { navController.navigate(Routes.ATTENDANCE_HOME) },
+                onNavigateByRoute = { route -> navController.navigate(route) },
+                onNavigateToLeaveForm = { navController.navigate(Routes.LEAVE_FORM) }
             )
         }
 
@@ -96,13 +98,14 @@ fun IMSNavGraph(
             MiscellaneousScreen(
                 userName = userName, userRole = userRole, newsItems = newsItems,
                 onBack = { navController.popBackStack() },
-                onNavigateToHR = { navController.navigate(Routes.HR_HOME) }
+                onNavigateToHR = { navController.navigate(Routes.HR_HOME) },
+                onNavigateByRoute = { route -> navController.navigate(route) }
             )
         }
 
         // HR Screens
         composable(Routes.HR_HOME) {
-            HRHomeScreen(userName = userName, onBack = { navController.popBackStack() },
+            HRHomeScreen(userName = userName, userRole = userRole, onBack = { navController.popBackStack() },
                 onEmployeeAdmission = { navController.navigate(Routes.EMPLOYEE_ADMISSION) },
                 onPayroll = { navController.navigate(Routes.PAYROLL_HOME) },
                 onLeaveManagement = { navController.navigate(Routes.LEAVE_MANAGEMENT) },
@@ -156,7 +159,7 @@ fun IMSNavGraph(
 
         composable(Routes.LEAVE_DETAIL, arguments = listOf(navArgument("leaveId") { type = NavType.LongType })) {
             val leaveId = it.arguments?.getLong("leaveId") ?: 0L
-            LeaveDetailScreen(userName = userName, leaveId = leaveId, hrViewModel = hrViewModel, onBack = { navController.popBackStack() })
+            LeaveDetailScreen(userName = userName, userRole = userRole, leaveId = leaveId, hrViewModel = hrViewModel, onBack = { navController.popBackStack() })
         }
 
         composable(Routes.ADVANCED_SEARCH) {
@@ -189,7 +192,14 @@ fun IMSNavGraph(
 
         composable(Routes.CHOOSE_STUDENT, arguments = listOf(navArgument("subject") { type = NavType.StringType })) {
             val subject = it.arguments?.getString("subject") ?: ""
-            ChooseStudentScreen(userName = userName, subject = subject, attendanceViewModel = attendanceViewModel, onBack = { navController.popBackStack() })
+            ChooseStudentScreen(
+                userName = userName, subject = subject, attendanceViewModel = attendanceViewModel,
+                onBack = { navController.popBackStack() },
+                onStudentSelected = { studentId ->
+                    // Navigate to day-wise for chosen student's subject
+                    navController.navigate("day_wise/$subject")
+                }
+            )
         }
     }
 }

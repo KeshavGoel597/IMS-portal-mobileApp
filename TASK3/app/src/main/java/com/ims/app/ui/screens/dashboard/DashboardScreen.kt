@@ -20,21 +20,21 @@ import com.ims.app.ui.theme.*
  * Searchable navigation items — maps keywords to route identifiers
  * so the search bar provides instant navigation across the entire system.
  */
-data class SearchableItem(val label: String, val route: String)
+data class SearchableItem(val label: String, val route: String, val adminOnly: Boolean = false)
 
 val SEARCHABLE_ITEMS = listOf(
     SearchableItem("Academics", "academics"),
     SearchableItem("Miscellaneous", "miscellaneous"),
     SearchableItem("Attendance", "attendance_home"),
-    SearchableItem("Human Resources", "hr_home"),
-    SearchableItem("Employee Admission", "employee_admission"),
-    SearchableItem("Payroll Management", "payroll_home"),
-    SearchableItem("Payroll List", "payroll_list"),
-    SearchableItem("Payroll Form", "payroll_form"),
-    SearchableItem("Payroll Approval", "payroll_approval"),
+    SearchableItem("Human Resources", "hr_home", adminOnly = true),
+    SearchableItem("Employee Admission", "employee_admission", adminOnly = true),
+    SearchableItem("Payroll Management", "payroll_home", adminOnly = true),
+    SearchableItem("Payroll List", "payroll_list", adminOnly = true),
+    SearchableItem("Payroll Form", "payroll_form", adminOnly = true),
+    SearchableItem("Payroll Approval", "payroll_approval", adminOnly = true),
     SearchableItem("Leave Management", "leave_management"),
     SearchableItem("Leave Form", "leave_form"),
-    SearchableItem("Advanced Employee Search", "advanced_search"),
+    SearchableItem("Advanced Employee Search", "advanced_search", adminOnly = true),
     SearchableItem("Time Table", "stub"),
     SearchableItem("Subjects", "stub"),
     SearchableItem("Batches", "stub"),
@@ -46,6 +46,15 @@ val SEARCHABLE_ITEMS = listOf(
     SearchableItem("Student ID Card", "stub"),
     SearchableItem("Alert", "stub")
 )
+
+/** Get searchable items filtered by user role */
+fun getSearchableItems(userRole: String): List<SearchableItem> {
+    return if (userRole == "Student") {
+        SEARCHABLE_ITEMS.filter { !it.adminOnly }
+    } else {
+        SEARCHABLE_ITEMS
+    }
+}
 
 /**
  * Main dashboard screen matching the wireframe home page.
@@ -65,7 +74,7 @@ fun DashboardScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val filteredSearchItems = if (searchQuery.isBlank()) emptyList()
-    else SEARCHABLE_ITEMS.filter { it.label.contains(searchQuery, ignoreCase = true) }
+    else getSearchableItems(userRole).filter { it.label.contains(searchQuery, ignoreCase = true) }
 
     Column(
         modifier = Modifier

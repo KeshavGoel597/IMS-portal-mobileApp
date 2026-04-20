@@ -36,7 +36,7 @@ fun LeaveFormScreen(
     val status by hrViewModel.operationStatus.collectAsState()
     var roleExpanded by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -70,7 +70,7 @@ fun LeaveFormScreen(
                     modifier = Modifier.fillMaxWidth().menuAnchor(), shape = RoundedCornerShape(8.dp)
                 )
                 ExposedDropdownMenu(expanded = roleExpanded, onDismissRequest = { roleExpanded = false }) {
-                    listOf("Faculty", "HOD", "Staff").forEach { r ->
+                    listOf("Student", "Faculty", "HOD", "Staff").forEach { r ->
                         DropdownMenuItem(text = { Text(r) }, onClick = { role = r; roleExpanded = false })
                     }
                 }

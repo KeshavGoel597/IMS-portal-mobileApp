@@ -49,6 +49,12 @@ class HRViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateEmployee(employee: Employee) {
+        viewModelScope.launch {
+            repository.updateEmployee(employee)
+        }
+    }
+
     fun deleteEmployee(id: Long) {
         viewModelScope.launch {
             repository.deleteEmployee(id)

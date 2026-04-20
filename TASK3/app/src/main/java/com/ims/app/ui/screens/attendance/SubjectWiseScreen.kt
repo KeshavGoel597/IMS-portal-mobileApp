@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ims.app.ui.components.*
-import com.ims.app.ui.theme.IMSPurple
+import com.ims.app.ui.theme.*
 
 @Composable
 fun SubjectWiseScreen(
@@ -21,6 +21,9 @@ fun SubjectWiseScreen(
     onMonthWise: () -> Unit,
     onChooseStudent: () -> Unit
 ) {
+    // For Admin/Faculty: must choose student first before day-wise/month-wise
+    var showChooseStudentAlert by remember { mutableStateOf(false) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Hello, $userName!", fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -34,14 +37,42 @@ fun SubjectWiseScreen(
             SubSectionHeader(title = subject)
             Spacer(modifier = Modifier.height(24.dp))
 
-            ModuleCard(title = "Day - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onDayWise)
-            Spacer(modifier = Modifier.height(16.dp))
-            ModuleCard(title = "Month - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onMonthWise)
-            // Only show Choose Student for Admin and Faculty
             if (userRole == "Admin" || userRole == "Faculty") {
-                Spacer(modifier = Modifier.height(16.dp))
+                // Admin/Faculty flow: Choose Student first, then Day/Month wise
                 ModuleCard(title = "Choose Student", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onChooseStudent)
+                Spacer(modifier = Modifier.height(16.dp))
+                ModuleCard(title = "Day - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = {
+                    showChooseStudentAlert = true
+                })
+                Spacer(modifier = Modifier.height(16.dp))
+                ModuleCard(title = "Month - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = {
+                    showChooseStudentAlert = true
+                })
+            } else {
+                // Student flow: Day-Wise and Month-Wise directly
+                ModuleCard(title = "Day - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onDayWise)
+                Spacer(modifier = Modifier.height(16.dp))
+                ModuleCard(title = "Month - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onMonthWise)
             }
         }
+    }
+
+    // Alert dialog for Admin/Faculty trying to access day/month wise without choosing student
+    if (showChooseStudentAlert) {
+        AlertDialog(
+            onDismissRequest = { showChooseStudentAlert = false },
+            confirmButton = {
+                TextButton(onClick = { showChooseStudentAlert = false; onChooseStudent() }) {
+                    Text("Choose Student", color = IMSCyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showChooseStudentAlert = false }) {
+                    Text("Cancel")
+                }
+            },
+            title = { Text("Choose Student First") },
+            text = { Text("Please select a student before viewing day-wise or month-wise attendance.") }
+        )
     }
 }

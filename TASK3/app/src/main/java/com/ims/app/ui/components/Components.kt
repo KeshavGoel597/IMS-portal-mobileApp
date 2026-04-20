@@ -250,7 +250,7 @@ fun IMSSearchBar(
         placeholder = { Text(placeholder, fontSize = 14.sp) },
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(52.dp),
         shape = RoundedCornerShape(8.dp),
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(

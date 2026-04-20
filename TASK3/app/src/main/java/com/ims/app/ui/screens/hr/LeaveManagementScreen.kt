@@ -67,9 +67,9 @@ fun LeaveManagementScreen(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Date : ", fontSize = 13.sp)
-                    OutlinedTextField(value = dateFrom, onValueChange = { dateFrom = it }, modifier = Modifier.width(70.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("from", fontSize = 10.sp) })
+                    OutlinedTextField(value = dateFrom, onValueChange = { dateFrom = it }, modifier = Modifier.width(80.dp).height(48.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("from", fontSize = 10.sp) })
                     Text(" - ")
-                    OutlinedTextField(value = dateTo, onValueChange = { dateTo = it }, modifier = Modifier.width(70.dp).height(40.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("to", fontSize = 10.sp) })
+                    OutlinedTextField(value = dateTo, onValueChange = { dateTo = it }, modifier = Modifier.width(80.dp).height(48.dp), singleLine = true, textStyle = MaterialTheme.typography.labelSmall, placeholder = { Text("to", fontSize = 10.sp) })
                 }
             }
 
@@ -110,7 +110,10 @@ fun LeaveManagementScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onLeaveForm, colors = ButtonDefaults.buttonColors(containerColor = IMSCyan), shape = RoundedCornerShape(8.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Apply for Leave", fontWeight = FontWeight.Bold) }
+            // Only students can apply for leave
+            if (userRole == "Student") {
+                Button(onClick = onLeaveForm, colors = ButtonDefaults.buttonColors(containerColor = IMSCyan), shape = RoundedCornerShape(8.dp), modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Apply for Leave", fontWeight = FontWeight.Bold) }
+            }
         }
     }
 }
