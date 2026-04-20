@@ -88,16 +88,42 @@ fun CustomFormBuilderScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(field.fieldName, fontSize = 13.sp, modifier = Modifier.weight(1.5f))
+                    // Editable field name
+                    OutlinedTextField(
+                        value = field.fieldName,
+                        onValueChange = { newName ->
+                            hrViewModel.updateCustomFormField(field.copy(fieldName = newName))
+                        },
+                        modifier = Modifier.weight(1.5f).height(40.dp),
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.labelSmall
+                    )
+                    // Toggleable compulsory switch
                     Box(modifier = Modifier.weight(1f)) {
                         Switch(
                             checked = field.isCompulsory,
-                            onCheckedChange = null,
+                            onCheckedChange = { checked ->
+                                hrViewModel.updateCustomFormField(field.copy(isCompulsory = checked))
+                            },
                             colors = SwitchDefaults.colors(checkedThumbColor = IMSOrange, uncheckedThumbColor = IMSYellow),
                             modifier = Modifier.height(24.dp)
                         )
                     }
-                    Text(field.fieldType, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    // Field type dropdown
+                    var typeExpanded by remember { mutableStateOf(false) }
+                    Box(modifier = Modifier.weight(1f)) {
+                        TextButton(onClick = { typeExpanded = true }) {
+                            Text(field.fieldType, fontSize = 13.sp)
+                        }
+                        DropdownMenu(expanded = typeExpanded, onDismissRequest = { typeExpanded = false }) {
+                            listOf("String", "Integer", "Dropdown").forEach { t ->
+                                DropdownMenuItem(text = { Text(t) }, onClick = {
+                                    hrViewModel.updateCustomFormField(field.copy(fieldType = t))
+                                    typeExpanded = false
+                                })
+                            }
+                        }
+                    }
                     IconButton(
                         onClick = { hrViewModel.deleteCustomFormField(field) },
                         modifier = Modifier.weight(0.7f).size(24.dp)

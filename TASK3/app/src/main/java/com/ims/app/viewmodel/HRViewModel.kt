@@ -152,6 +152,12 @@ class HRViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateCustomFormField(field: CustomFormField) {
+        viewModelScope.launch {
+            repository.updateCustomFormField(field)
+        }
+    }
+
     fun deleteCustomFormField(field: CustomFormField) {
         viewModelScope.launch {
             repository.deleteCustomFormField(field)

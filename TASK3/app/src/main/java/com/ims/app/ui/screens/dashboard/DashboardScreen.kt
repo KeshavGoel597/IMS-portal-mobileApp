@@ -60,7 +60,8 @@ fun DashboardScreen(
     onNavigateToAcademics: () -> Unit,
     onNavigateToMiscellaneous: () -> Unit,
     onNavigateByRoute: (String) -> Unit = {},
-    onSearch: (String) -> Unit = {}
+    onSearch: (String) -> Unit = {},
+    onLogout: () -> Unit = {}
 ) {
     var searchQuery by remember { mutableStateOf("") }
     val filteredSearchItems = if (searchQuery.isBlank()) emptyList()
@@ -71,6 +72,16 @@ fun DashboardScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
+        // Logout button row
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onLogout) {
+                Text("LOG OUT", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            }
+        }
+
         // Top bar with greeting and settings
         IMSTopBar(userName = userName, userRole = userRole)
 

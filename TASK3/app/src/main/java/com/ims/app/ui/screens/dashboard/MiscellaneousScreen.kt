@@ -58,9 +58,13 @@ fun MiscellaneousScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Module cards
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Admission form", emoji = "📝", modifier = Modifier.weight(1f).height(70.dp))
-                ModuleCard(title = "Human resources", emoji = "👤", modifier = Modifier.weight(1f).height(70.dp), onClick = onNavigateToHR)
+            if (userRole == "Admin" || userRole == "Faculty") {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ModuleCard(title = "Admission form", emoji = "📝", modifier = Modifier.weight(1f).height(70.dp))
+                    ModuleCard(title = "Human resources", emoji = "👤", modifier = Modifier.weight(1f).height(70.dp), onClick = onNavigateToHR)
+                }
+            } else {
+                ModuleCard(title = "Admission form", emoji = "📝", modifier = Modifier.fillMaxWidth().height(70.dp))
             }
 
             Spacer(modifier = Modifier.height(12.dp))

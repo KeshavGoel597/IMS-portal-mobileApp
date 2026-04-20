@@ -50,22 +50,22 @@ fun HRHomeScreen(
 
             // Module cards in grid
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Employee\nAdmission", modifier = Modifier.weight(1f).height(70.dp), onClick = onEmployeeAdmission)
-                ModuleCard(title = "Payroll\nManagement", modifier = Modifier.weight(1f).height(70.dp), onClick = onPayroll)
+                ModuleCard(title = "Employee\nAdmission", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onEmployeeAdmission)
+                ModuleCard(title = "Payroll\nManagement", modifier = Modifier.weight(1f).heightIn(min = 70.dp), onClick = onPayroll)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Batches", modifier = Modifier.weight(1f).height(70.dp))
-                ModuleCard(title = "Batch Transfer", modifier = Modifier.weight(1f).height(70.dp))
+                ModuleCard(title = "Batches", modifier = Modifier.weight(1f).heightIn(min = 70.dp))
+                ModuleCard(title = "Batch Transfer", modifier = Modifier.weight(1f).heightIn(min = 70.dp))
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModuleCard(title = "Leave\nmanagement\nsystem", modifier = Modifier.weight(1f).height(80.dp), onClick = onLeaveManagement)
-                ModuleCard(title = "Advanced\nEmployee\nsearch", modifier = Modifier.weight(1f).height(80.dp), onClick = onAdvancedSearch)
+                ModuleCard(title = "Leave\nmanagement", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onLeaveManagement)
+                ModuleCard(title = "Advanced\nEmployee", modifier = Modifier.weight(1f).heightIn(min = 80.dp), onClick = onAdvancedSearch)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

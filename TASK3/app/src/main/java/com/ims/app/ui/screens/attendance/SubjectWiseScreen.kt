@@ -14,6 +14,7 @@ import com.ims.app.ui.theme.IMSPurple
 @Composable
 fun SubjectWiseScreen(
     userName: String,
+    userRole: String = "Student",
     subject: String,
     onBack: () -> Unit,
     onDayWise: () -> Unit,
@@ -36,8 +37,11 @@ fun SubjectWiseScreen(
             ModuleCard(title = "Day - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onDayWise)
             Spacer(modifier = Modifier.height(16.dp))
             ModuleCard(title = "Month - Wise", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onMonthWise)
-            Spacer(modifier = Modifier.height(16.dp))
-            ModuleCard(title = "Choose Student", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onChooseStudent)
+            // Only show Choose Student for Admin and Faculty
+            if (userRole == "Admin" || userRole == "Faculty") {
+                Spacer(modifier = Modifier.height(16.dp))
+                ModuleCard(title = "Choose Student", modifier = Modifier.fillMaxWidth().height(70.dp), onClick = onChooseStudent)
+            }
         }
     }
 }

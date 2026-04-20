@@ -74,7 +74,13 @@ fun IMSNavGraph(
                 userName = userName, userRole = userRole, newsItems = newsItems,
                 onNavigateToAcademics = { navController.navigate(Routes.ACADEMICS) },
                 onNavigateToMiscellaneous = { navController.navigate(Routes.MISCELLANEOUS) },
-                onNavigateByRoute = { route -> navController.navigate(route) }
+                onNavigateByRoute = { route -> navController.navigate(route) },
+                onLogout = {
+                    authViewModel.logout()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
 
@@ -165,7 +171,7 @@ fun IMSNavGraph(
 
         composable(Routes.SUBJECT_WISE, arguments = listOf(navArgument("subject") { type = NavType.StringType })) {
             val subject = it.arguments?.getString("subject") ?: ""
-            SubjectWiseScreen(userName = userName, subject = subject, onBack = { navController.popBackStack() },
+            SubjectWiseScreen(userName = userName, userRole = userRole, subject = subject, onBack = { navController.popBackStack() },
                 onDayWise = { navController.navigate("day_wise/$subject") },
                 onMonthWise = { navController.navigate("month_wise/$subject") },
                 onChooseStudent = { navController.navigate("choose_student/$subject") })

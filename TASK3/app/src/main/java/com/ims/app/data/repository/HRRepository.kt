@@ -35,6 +35,7 @@ class HRRepository(
     // Custom form operations
     fun getCustomFormFields(formType: String) = customFormDao.getByFormType(formType)
     suspend fun addCustomFormField(field: CustomFormField) = customFormDao.insert(field)
+    suspend fun updateCustomFormField(field: CustomFormField) = customFormDao.update(field)
     suspend fun deleteCustomFormField(field: CustomFormField) = customFormDao.delete(field)
     suspend fun deleteAllCustomFormFields(formType: String) = customFormDao.deleteAllByFormType(formType)
 }

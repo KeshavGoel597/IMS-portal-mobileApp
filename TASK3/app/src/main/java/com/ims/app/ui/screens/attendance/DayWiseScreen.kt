@@ -31,15 +31,20 @@ fun DayWiseScreen(
     val records by attendanceViewModel.getAttendanceBySubject(subject).collectAsState(initial = emptyList())
     val status by attendanceViewModel.operationStatus.collectAsState()
     var filterExpanded by remember { mutableStateOf(false) }
+    var filterType by remember { mutableStateOf("All") }
     var dateFrom by remember { mutableStateOf("") }
     var dateTo by remember { mutableStateOf("") }
 
-    // Apply date filtering
-    val filteredRecords = if (dateFrom.isBlank() && dateTo.isBlank()) records
-    else records.filter { rec ->
+    // Apply date and presence filtering
+    val filteredRecords = records.filter { rec ->
         val matchFrom = dateFrom.isBlank() || rec.date >= dateFrom
         val matchTo = dateTo.isBlank() || rec.date <= dateTo
-        matchFrom && matchTo
+        val matchFilter = when (filterType) {
+            "Present" -> rec.isPresent
+            "Absent" -> !rec.isPresent
+            else -> true
+        }
+        matchFrom && matchTo && matchFilter
     }
 
     // Mutable list for marking attendance
@@ -61,9 +66,9 @@ fun DayWiseScreen(
                 Box {
                     OutlinedButton(onClick = { filterExpanded = !filterExpanded }) { Text("Filter▼") }
                     DropdownMenu(expanded = filterExpanded, onDismissRequest = { filterExpanded = false }) {
-                        DropdownMenuItem(text = { Text("All") }, onClick = { dateFrom = ""; dateTo = ""; filterExpanded = false })
-                        DropdownMenuItem(text = { Text("Present only") }, onClick = { filterExpanded = false })
-                        DropdownMenuItem(text = { Text("Absent only") }, onClick = { filterExpanded = false })
+                        DropdownMenuItem(text = { Text("All") }, onClick = { filterType = "All"; dateFrom = ""; dateTo = ""; filterExpanded = false })
+                        DropdownMenuItem(text = { Text("Present only") }, onClick = { filterType = "Present"; filterExpanded = false })
+                        DropdownMenuItem(text = { Text("Absent only") }, onClick = { filterType = "Absent"; filterExpanded = false })
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
