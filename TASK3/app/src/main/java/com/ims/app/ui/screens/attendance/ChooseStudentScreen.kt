@@ -24,10 +24,13 @@ fun ChooseStudentScreen(
     subject: String,
     attendanceViewModel: AttendanceViewModel,
     onBack: () -> Unit,
-    onStudentSelected: (studentId: String) -> Unit = {}
+    onStudentSelectedDayWise: (studentId: String) -> Unit = {},
+    onStudentSelectedMonthWise: (studentId: String) -> Unit = {}
 ) {
     val records by attendanceViewModel.getAttendanceBySubject(subject).collectAsState(initial = emptyList())
     var searchQuery by remember { mutableStateOf("") }
+    var selectedStudentId by remember { mutableStateOf<String?>(null) }
+    var showDialog by remember { mutableStateOf(false) }
 
     // Get unique students and filter by search
     val students = records
@@ -62,7 +65,10 @@ fun ChooseStudentScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
-                        .clickable { onStudentSelected(id) },
+                        .clickable {
+                            selectedStudentId = id
+                            showDialog = true
+                        },
                     shape = RoundedCornerShape(8.dp),
                     color = IMSCyanLight.copy(alpha = 0.3f)
                 ) {
@@ -78,5 +84,30 @@ fun ChooseStudentScreen(
                 Text("No students found", color = TextSecondary, modifier = Modifier.padding(16.dp))
             }
         }
+    }
+
+    // Dialog to choose Day-wise or Month-wise after selecting student
+    if (showDialog && selectedStudentId != null) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("View Attendance") },
+            text = { Text("Choose how to view attendance for this student:") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    onStudentSelectedDayWise(selectedStudentId!!)
+                }) {
+                    Text("Day-Wise", color = IMSCyan)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDialog = false
+                    onStudentSelectedMonthWise(selectedStudentId!!)
+                }) {
+                    Text("Month-Wise", color = IMSCyan)
+                }
+            }
+        )
     }
 }

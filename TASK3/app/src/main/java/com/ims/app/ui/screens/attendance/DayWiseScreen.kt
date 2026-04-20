@@ -104,7 +104,7 @@ fun DayWiseScreen(
                         OutlinedTextField(
                             value = record.remark,
                             onValueChange = { remark -> mutableRecords = mutableRecords.toMutableList().also { it[index] = record.copy(remark = remark) } },
-                            modifier = Modifier.weight(1f).height(36.dp),
+                            modifier = Modifier.weight(1f).height(48.dp),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.labelSmall,
                             placeholder = { Text("note", fontSize = 9.sp) }
@@ -112,7 +112,7 @@ fun DayWiseScreen(
                         OutlinedTextField(
                             value = record.reply,
                             onValueChange = { reply -> mutableRecords = mutableRecords.toMutableList().also { it[index] = record.copy(reply = reply) } },
-                            modifier = Modifier.weight(0.8f).height(36.dp),
+                            modifier = Modifier.weight(0.8f).height(48.dp),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.labelSmall,
                             placeholder = { Text("reply", fontSize = 9.sp) }

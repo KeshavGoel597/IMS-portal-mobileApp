@@ -195,9 +195,11 @@ fun IMSNavGraph(
             ChooseStudentScreen(
                 userName = userName, subject = subject, attendanceViewModel = attendanceViewModel,
                 onBack = { navController.popBackStack() },
-                onStudentSelected = { studentId ->
-                    // Navigate to day-wise for chosen student's subject
+                onStudentSelectedDayWise = { _ ->
                     navController.navigate("day_wise/$subject")
+                },
+                onStudentSelectedMonthWise = { _ ->
+                    navController.navigate("month_wise/$subject")
                 }
             )
         }
