@@ -91,8 +91,10 @@ app/src/main/java/com/ims/app/
 │   ├── theme/              # Typography, Colors, and Theme wrappers
 ├── viewmodel/              # State holders (Auth, Dashboard, HR, Attendance)
 └── MainActivity.kt         # Entry Point
+```
 
-⚙️ Build and Installation
+## ⚙️ Build and Installation
+
 Prerequisites
 Android Studio: Iguana (2023.2.1) or newer recommended.
 
@@ -116,7 +118,9 @@ Click on the hammer icon 🔨 or run ./gradlew build in the terminal.
 Run the App:
 Select an emulator (API 26+) or a physical device and press Run (▶️).
 
-📊 Database Schema (Room)
+---
+
+## 📊 Database Schema (Room)
 The local database (AppDatabase) consists of multiple interconnected entities ensuring full offline-first capabilities:
 
 User & Employee tables.
@@ -131,7 +135,7 @@ CustomFormField storing dynamically generated UI data.
 
 NewsItem for dashboard broadcasts.
 
-👥 App Identifiers
+## 👥 App Identifiers
 This application features a custom build configuration identifier mapped to specific student roll numbers:
 
 APP_IDENTIFIER: "2024101051.2024101075"
